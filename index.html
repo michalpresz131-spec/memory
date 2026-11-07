@@ -44,6 +44,22 @@
             </div>
           </div>
 
+          <form class="player-form" id="player-form">
+            <label for="player-name">Player name</label>
+            <div class="player-input-row">
+              <input id="player-name" name="player-name" type="text" maxlength="18" placeholder="Enter your name" />
+              <button type="submit">Save</button>
+            </div>
+          </form>
+
+          <aside class="leaderboard-panel" aria-label="Leaderboard">
+            <div class="leaderboard-header">
+              <h2>Leaderboard</h2>
+              <span id="player-status">Ready</span>
+            </div>
+            <ol class="leaderboard-list" id="leaderboard-list"></ol>
+          </aside>
+
           <div class="game-actions">
             <button class="restart-button" id="restart" type="button">
               <span aria-hidden="true">↻</span> Start over

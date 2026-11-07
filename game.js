@@ -20,6 +20,13 @@ const matchesDisplay = document.querySelector("#matches");
 const timerDisplay = document.querySelector("#timer");
 const statusDisplay = document.querySelector("#status");
 const restartButton = document.querySelector("#restart");
+const playerForm = document.querySelector("#player-form");
+const playerNameInput = document.querySelector("#player-name");
+const playerStatus = document.querySelector("#player-status");
+const leaderboardList = document.querySelector("#leaderboard-list");
+
+const leaderboardStorageKey = "little-memory-leaderboard";
+const defaultPlayerName = "Player";
 
 let cards = [];
 let selectedCards = [];
@@ -30,6 +37,7 @@ let timerInterval = null;
 let mismatchTimeout = null;
 let locked = false;
 let started = false;
+let playerName = defaultPlayerName;
 
 function shuffle(items) {
   const shuffled = [...items];
@@ -75,8 +83,82 @@ function setStatus(message) {
   statusDisplay.textContent = message;
 }
 
+function getLeaderboard() {
+  try {
+    const saved = window.localStorage.getItem(leaderboardStorageKey);
+    return saved ? JSON.parse(saved) : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveLeaderboard(entries) {
+  window.localStorage.setItem(leaderboardStorageKey, JSON.stringify(entries));
+}
+
+function sortLeaderboard(entries) {
+  return [...entries].sort((first, second) => {
+    if (first.time !== second.time) return first.time - second.time;
+    return first.moves - second.moves;
+  });
+}
+
+function renderLeaderboard() {
+  const entries = sortLeaderboard(getLeaderboard()).slice(0, 5);
+
+  leaderboardList.replaceChildren();
+
+  if (entries.length === 0) {
+    const emptyItem = document.createElement("li");
+    emptyItem.className = "leaderboard-empty";
+    emptyItem.textContent = "No scores yet — be the first!";
+    leaderboardList.append(emptyItem);
+    return;
+  }
+
+  entries.forEach((entry, index) => {
+    const item = document.createElement("li");
+    item.className = "leaderboard-entry";
+
+    const rank = document.createElement("span");
+    rank.className = "leaderboard-rank";
+    rank.textContent = `${index + 1}.`;
+
+    const name = document.createElement("span");
+    name.className = "leaderboard-name";
+    name.textContent = entry.name;
+
+    const score = document.createElement("span");
+    score.className = "leaderboard-score";
+    score.textContent = formatTime(entry.time);
+
+    const movesText = document.createElement("span");
+    movesText.className = "leaderboard-moves";
+    movesText.textContent = `${entry.moves} moves`;
+
+    item.append(rank, name, score, movesText);
+    leaderboardList.append(item);
+  });
+}
+
+function updatePlayerStatus() {
+  const activeName = playerName || defaultPlayerName;
+  playerNameInput.value = activeName;
+  playerStatus.textContent = `Playing as ${activeName}`;
+}
+
 function finishGame() {
   window.clearInterval(timerInterval);
+  const leaderboard = getLeaderboard();
+  const entry = {
+    name: playerName || defaultPlayerName,
+    time: elapsedSeconds,
+    moves,
+  };
+
+  leaderboard.push(entry);
+  saveLeaderboard(sortLeaderboard(leaderboard).slice(0, 10));
+  renderLeaderboard();
   setStatus(`Lovely! You finished in ${formatTime(elapsedSeconds)}`);
 }
 
@@ -204,5 +286,21 @@ function resetGame() {
   renderBoard();
 }
 
+playerForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const trimmedName = playerNameInput.value.trim();
+  playerName = trimmedName || defaultPlayerName;
+  updatePlayerStatus();
+  window.localStorage.setItem("little-memory-player-name", playerName);
+  setStatus(`Player changed to ${playerName}. Ready when you are.`);
+});
+
 restartButton.addEventListener("click", resetGame);
+
+const storedPlayerName = window.localStorage.getItem("little-memory-player-name");
+if (storedPlayerName) {
+  playerName = storedPlayerName;
+}
+updatePlayerStatus();
+renderLeaderboard();
 resetGame();

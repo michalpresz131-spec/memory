@@ -204,6 +204,140 @@ h1 span {
   font-size: 10px;
 }
 
+.player-form {
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid #e3ded4;
+}
+
+.player-form label {
+  display: block;
+  margin-bottom: 10px;
+  color: #7d8578;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.player-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-form input {
+  flex: 1;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid #dfe4d9;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.45);
+  color: #243a2e;
+  font: inherit;
+}
+
+.player-form input:focus-visible {
+  outline: 3px solid rgba(181, 152, 94, 0.28);
+  outline-offset: 1px;
+}
+
+.player-form button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #758d71;
+  color: #f7f8f2;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.leaderboard-panel {
+  margin-top: 22px;
+  padding: 18px 16px 10px;
+  border: 1px solid #e4ddd1;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.leaderboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.leaderboard-header h2 {
+  margin: 0;
+  color: #2b4438;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.leaderboard-header span {
+  color: #81927d;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.leaderboard-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.leaderboard-entry,
+.leaderboard-empty {
+  display: grid;
+  grid-template-columns: 28px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(245, 240, 231, 0.9);
+  color: #2d4337;
+}
+
+.leaderboard-rank {
+  color: #7c9079;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.leaderboard-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-score {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #355241;
+}
+
+.leaderboard-moves {
+  color: #7d8379;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.leaderboard-empty {
+  display: block;
+  color: #7b8179;
+  font-size: 12px;
+  text-align: center;
+}
+
 .board-wrap {
   width: 100%;
   max-width: 470px;
