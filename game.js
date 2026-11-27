@@ -13,7 +13,6 @@ const animals = [
   { id: "squirrel", name: "Squirrel", image: "images/animal-squirrel.jpg", groupSize: 3 },
 ];
 const mismatchDelay = 850;
-
 const board = document.querySelector("#board");
 const movesDisplay = document.querySelector("#moves");
 const matchesDisplay = document.querySelector("#matches");
@@ -24,6 +23,7 @@ const playerForm = document.querySelector("#player-form");
 const playerNameInput = document.querySelector("#player-name");
 const playerStatus = document.querySelector("#player-status");
 const leaderboardList = document.querySelector("#leaderboard-list");
+const leaderboardApiUrl = window.MEMORY_API_URL.replace(/\/$/, "");
 
 const leaderboardStorageKey = "little-memory-leaderboard";
 const defaultPlayerName = "Player";
@@ -83,17 +83,32 @@ function setStatus(message) {
   statusDisplay.textContent = message;
 }
 
-function getLeaderboard() {
-  try {
-    const saved = window.localStorage.getItem(leaderboardStorageKey);
-    return saved ? JSON.parse(saved) : [];
-  } catch (error) {
-    return [];
+async function getLeaderboard() {
+  if (!leaderboardApiUrl || leaderboardApiUrl.includes("YOUR_SUBDOMAIN")) {
+    throw new Error("Set the deployed Worker URL in api-config.js.");
   }
+
+  const response = await fetch(`${leaderboardApiUrl}/api/leaderboard`);
+  if (!response.ok) {
+    throw new Error(`Leaderboard request failed (${response.status}).`);
+  }
+
+  const data = await response.json();
+  if (!Array.isArray(data.entries)) {
+    throw new Error("The leaderboard API returned an invalid response.");
+  }
+  return data.entries;
 }
 
-function saveLeaderboard(entries) {
-  window.localStorage.setItem(leaderboardStorageKey, JSON.stringify(entries));
+async function saveScore(entry) {
+  const response = await fetch(`${leaderboardApiUrl}/api/scores`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(entry),
+  });
+  if (!response.ok) {
+    throw new Error(`Saving the score failed (${response.status}).`);
+  }
 }
 
 function sortLeaderboard(entries) {
@@ -103,11 +118,22 @@ function sortLeaderboard(entries) {
   });
 }
 
-function renderLeaderboard() {
-  const entries = sortLeaderboard(getLeaderboard()).slice(0, 5);
-
+async function renderLeaderboard() {
   leaderboardList.replaceChildren();
 
+  let entries;
+  try {
+    entries = await getLeaderboard();
+  } catch (error) {
+    console.error("Could not load the leaderboard.", error);
+    const errorItem = document.createElement("li");
+    errorItem.className = "leaderboard-empty";
+    errorItem.textContent = "Leaderboard unavailable. Check the API setup and try again.";
+    leaderboardList.append(errorItem);
+    return;
+  }
+
+  entries = sortLeaderboard(entries).slice(0, 5);
   if (entries.length === 0) {
     const emptyItem = document.createElement("li");
     emptyItem.className = "leaderboard-empty";
@@ -147,19 +173,22 @@ function updatePlayerStatus() {
   playerStatus.textContent = `Playing as ${activeName}`;
 }
 
-function finishGame() {
+async function finishGame() {
   window.clearInterval(timerInterval);
-  const leaderboard = getLeaderboard();
   const entry = {
     name: playerName || defaultPlayerName,
     time: elapsedSeconds,
     moves,
   };
 
-  leaderboard.push(entry);
-  saveLeaderboard(sortLeaderboard(leaderboard).slice(0, 10));
-  renderLeaderboard();
-  setStatus(`Lovely! You finished in ${formatTime(elapsedSeconds)}`);
+  try {
+    await saveScore(entry);
+    await renderLeaderboard();
+    setStatus(`Lovely! You finished in ${formatTime(elapsedSeconds)}`);
+  } catch (error) {
+    console.error("Could not save the score.", error);
+    setStatus(`You finished in ${formatTime(elapsedSeconds)}, but the score couldn't be saved.`);
+  }
 }
 
 function handleCardClick(index) {
