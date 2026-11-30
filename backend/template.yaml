@@ -1,0 +1,61 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Little Memory leaderboard API backed by Turso
+
+Parameters:
+  TursoDatabaseUrl:
+    Type: String
+    Description: Turso database URL, for example libsql://your-db-your-org.turso.io
+  TursoAuthToken:
+    Type: String
+    NoEcho: true
+    Description: Authentication token for the Turso database
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Website origin allowed to call the API, or * for a public static site
+
+Resources:
+  MemoryApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - content-type
+
+  LeaderboardFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: handler.handler
+      Runtime: nodejs22.x
+      Timeout: 10
+      MemorySize: 128
+      Environment:
+        Variables:
+          TURSO_DATABASE_URL: !Ref TursoDatabaseUrl
+          TURSO_AUTH_TOKEN: !Ref TursoAuthToken
+      Events:
+        GetLeaderboard:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref MemoryApi
+            Path: /api/leaderboard
+            Method: GET
+        SaveScore:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref MemoryApi
+            Path: /api/scores
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Description: Base URL for the Little Memory API
+    Value: !Sub "https://${MemoryApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"

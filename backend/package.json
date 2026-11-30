@@ -1,0 +1,12 @@
+{
+  "name": "little-memory-leaderboard-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.15"
+  }
+}

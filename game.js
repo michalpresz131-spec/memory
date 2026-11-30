@@ -84,8 +84,8 @@ function setStatus(message) {
 }
 
 async function getLeaderboard() {
-  if (!leaderboardApiUrl || leaderboardApiUrl.includes("YOUR_SUBDOMAIN")) {
-    throw new Error("Set the deployed Worker URL in api-config.js.");
+  if (!leaderboardApiUrl || leaderboardApiUrl.includes("YOUR_API_ID")) {
+    throw new Error("Set the deployed AWS HTTP API URL in api-config.js.");
   }
 
   const response = await fetch(`${leaderboardApiUrl}/api/leaderboard`);
