@@ -14,7 +14,7 @@ function getClient() {
     throw new Error("TURSO_DATABASE_URL and TURSO_AUTH_TOKEN must be configured.");
   }
 
-  const { createClient } = require("@libsql/client");
+  const { createClient } = require("@libsql/client/web");
   client = createClient({ url, authToken });
   return client;
 }
