@@ -23,9 +23,7 @@ const playerForm = document.querySelector("#player-form");
 const playerNameInput = document.querySelector("#player-name");
 const playerStatus = document.querySelector("#player-status");
 const leaderboardList = document.querySelector("#leaderboard-list");
-const leaderboardApiUrl = window.MEMORY_API_URL.replace(/\/$/, "");
-
-const leaderboardStorageKey = "little-memory-leaderboard";
+const leaderboardApiUrl = (window.MEMORY_API_URL || "").replace(/\/+$/, "");
 const defaultPlayerName = "Player";
 
 let cards = [];
@@ -111,13 +109,6 @@ async function saveScore(entry) {
   }
 }
 
-function sortLeaderboard(entries) {
-  return [...entries].sort((first, second) => {
-    if (first.time !== second.time) return first.time - second.time;
-    return first.moves - second.moves;
-  });
-}
-
 async function renderLeaderboard() {
   leaderboardList.replaceChildren();
 
@@ -133,7 +124,7 @@ async function renderLeaderboard() {
     return;
   }
 
-  entries = sortLeaderboard(entries).slice(0, 5);
+  entries = entries.slice(0, 5);
   if (entries.length === 0) {
     const emptyItem = document.createElement("li");
     emptyItem.className = "leaderboard-empty";

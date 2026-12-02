@@ -1,0 +1,8 @@
+# Generated and local backend artifacts
+.aws-sam/
+node_modules/
+samconfig.toml
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
